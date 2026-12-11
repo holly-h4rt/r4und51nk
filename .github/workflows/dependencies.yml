@@ -54,40 +54,6 @@ jobs:
       - name: Build app
         run: ./gradlew assembleOssDebug
 
-      - name: 'Check for non-FOSS libraries'
-        run: |
-          # prepare scanapk with apktool.
-          wget https://github.com/iBotPeaches/Apktool/releases/download/v$apktoolVersion/apktool_$apktoolVersion.jar
-          # Wrapper for apktool_*.jar
-          wget https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool
-          # clone izzy's repo with the scan tools
-          git clone https://gitlab.com/IzzyOnDroid/repo.git
-          # create a directory for Apktool and move the apktool* files there
-          mkdir -p repo/lib/radar/tool
-          mv apktool* repo/lib/radar/tool
-          chmod u+x repo/lib/radar/tool/apktool
-          mv repo/lib/radar/tool/apktool_$apktoolVersion.jar repo/lib/radar/tool/apktool.jar
-          set +e
-          repo/bin/scanapk.php app/build/outputs/apk/oss/debug/roundsync_v*-oss-universal-debug.apk > scanapk.txt 2>&1
-          scan_status=$?
-          set -e
-          cat scanapk.txt
-          if [ "$scan_status" -ne 0 ]; then
-            offenders=$(sed -n '/Offending libs:/,$p' scanapk.txt | grep '^\* ' || true)
-            if [ -z "$offenders" ]; then
-              exit "$scan_status"
-            fi
-            # AppUpdateChecker is an accepted dependency that queries the GitHub API.
-            # Ignore only that known offender; fail if anything else is reported.
-            unexpected=$(printf '%s\n' "$offenders" | grep -v 'com/sharkaboi/appupdatechecker' || true)
-            if [ -n "$unexpected" ]; then
-              echo "$unexpected"
-              exit "$scan_status"
-            fi
-            echo "Only the accepted AppUpdateChecker dependency was flagged; ignoring."
-          fi
-        env:
-          apktoolVersion: "2.9.3"
       - name: 'Get Commit Hash'
         id: commit
         uses: pr-mpt/actions-commit-hash@v1
