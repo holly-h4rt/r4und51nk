@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.0.2" type="baseline" client="gradle" dependencies="false" name="AGP (8.0.2)" variant="all" version="8.0.2">
-
+<issues format="6" by="lint 8.8.0" type="baseline" client="gradle" dependencies="false" name="AGP (8.8.0)" variant="all" version="8.8.0">
+    <issue id="MissingQuantity" message="For locale &quot;ca&quot; (Catalan) the following quantities should also be defined: `many`, `one` (e.g. &quot;1 dia&quot;)" errorLine1="    &lt;plurals name=&quot;worker_deleting_success_message&quot;&gt;" errorLine2="    ^">
+        <location file="src/main/res/values-ca/strings.xml" line="386" column="5" />
+    </issue>
+    <issue id="MissingQuantity" message="For locale &quot;ca&quot; (Catalan) the following quantities should also be defined: `many`, `one` (e.g. &quot;1 dia&quot;)" errorLine1="    &lt;plurals name=&quot;worker_move_success_message&quot;&gt;" errorLine2="    ^">
+        <location file="src/main/res/values-ca/strings.xml" line="390" column="5" />
+    </issue>
 </issues>
