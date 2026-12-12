@@ -48,8 +48,8 @@ class UpdateWorker (private var mContext: Context, workerParams: WorkerParameter
         }
 
         val source =  GithubTagSource(
-            ownerUsername = "newhinton",
-            repoName = "Round-Sync",
+            ownerUsername = "holly-h4rt",
+            repoName = "r4und51nk",
             currentVersion = BuildConfig.VERSION_NAME
         )
 

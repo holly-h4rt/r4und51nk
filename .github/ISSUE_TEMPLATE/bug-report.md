@@ -8,7 +8,7 @@ assignees: ''
 ---
 
 <!---
-If you just have a question around Round Sync-usage, you might find something in the documentation:
+If you just have a question around r4und51nk-usage, you might find something in the documentation:
 https://roundsync.com/
 
 If you have a question regarding rclone functionality (e.g. config files), the forum is a good place to ask:
@@ -19,7 +19,7 @@ If you still think you have found a bug, please fill out the following questions
 -->
 - [ ] I have read the above note
 
-#### What version of Round Sync are you using (About -> App version)?
+#### What version of r4und51nk are you using (About -> App version)?
 <!-- Example: 2.1.0 -->
 
 
@@ -33,7 +33,7 @@ If you still think you have found a bug, please fill out the following questions
 Example:
   1. Open a remote
   2. Select "Delete" on a folder
-  3. Round Sync crashes 
+  3. r4und51nk crashes 
 
 Please also enable rclone logging (Settings > Logging > Log Rclone errors). You're going to need the log for the last question.
 
