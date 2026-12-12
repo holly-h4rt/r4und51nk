@@ -173,10 +173,13 @@ task createRcloneModule(type: Exec) {
     // We create a dummy go module to be able to checkout our specific rclone
     // version later on.
     onlyIf { !Paths.get(CACHE_PATH, 'go.mod').toFile().exists() }
-    Paths.get(CACHE_PATH).toFile().mkdirs()
     workingDir CACHE_PATH
     environment 'GOPATH', GOPATH
     commandLine 'go', 'mod', 'init', 'rclone'
+    doFirst {
+        // The clean task removes this directory after configuration.
+        Paths.get(CACHE_PATH).toFile().mkdirs()
+    }
 }
 
 task checkoutRclone(type: Exec, dependsOn: createRcloneModule) {
