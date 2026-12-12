@@ -9,7 +9,7 @@ android {
             storeFile file('.config/android/roundsync.keystore')
         }
     }
-    ndkVersion project.properties['de.felixnuesse.extract.ndkVersion']
+    ndkVersion project.properties['com.hollyh4rt.r4und51nk.ndkVersion']
     defaultConfig {
         generatedDensities = []
         vectorDrawables.generatedDensities = []
@@ -139,7 +139,7 @@ android {
         preBuild.dependsOn(':rclone:buildAll')
     }
 
-    namespace 'ca.pkay.rcloneexplorer'
+    namespace 'com.hollyh4rt.r4und51nk'
 
     dependenciesInfo {
         // Disables dependency metadata when building APKs.

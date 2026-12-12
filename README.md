@@ -64,7 +64,7 @@ The intent needs the following:
 | Intent          |                   Content                   |                 |
 |:----------------|:-------------------------------------------:|----------------:|
 | packageName     |           com.hollyh4rt.r4und51nk           |                 |
-| className       | ca.pkay.rcloneexplorer.Services.SyncService |                 |
+| className       | com.hollyh4rt.r4und51nk.Services.SyncService |                 |
 | Action          |                 START_TASK                  |                 |
 | Integer Extra   |                    task                     |        idOfTask |
 | Boolean Extra   |                notification                 |   true or false |
