@@ -1,0 +1,35 @@
+package com.hollyh4rt.r4und51nk.BroadcastReceivers
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.datastore.preferences.core.edit
+import com.hollyh4rt.r4und51nk.notifications.ReportNotifications
+import com.hollyh4rt.r4und51nk.notifications.dataStore
+import kotlinx.coroutines.runBlocking
+
+
+class ClearReportBroadcastReciever: BroadcastReceiver() {
+
+    override fun onReceive(context: Context?, intent: Intent) {
+        val action = intent.action
+        if (action == ReportNotifications.REPORT_SUCCESS_DELETE_INTENT) {
+            if(context != null){
+                runBlocking {
+                    context.dataStore.edit { settings ->
+                        settings[ReportNotifications.NOTIFICATION_CACHE_SUCCESS_PREFERENCE] = ""
+                    }
+                }
+            }
+        }
+        if (action == ReportNotifications.REPORT_FAIL_DELETE_INTENT) {
+            if(context != null){
+                runBlocking {
+                    context.dataStore.edit { settings ->
+                        settings[ReportNotifications.NOTIFICATION_CACHE_FAIL_PREFERENCE] = ""
+                    }
+                }
+            }
+        }
+    }
+}

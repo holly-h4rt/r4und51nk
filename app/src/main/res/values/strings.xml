@@ -144,7 +144,7 @@
     <string name="pref_locale_dlg_title">Select Language</string>
     <string name="pref_locale_restart_notice">Changing the language will take effect after restarting the app</string>
     <string name="use_logs">Log rclone errors</string>
-    <string name="use_logs_summary">Error logs will be saved to a local file at (Android/data/de.felixnuesse.extract/files/logs)</string>
+    <string name="use_logs_summary">Error logs will be saved to a local file at (Android/data/com.hollyh4rt.r4und51nk/files/logs)</string>
     <string name="notifications_pref_title">Notifications</string>
     <string name="open_notification_settings_title">More notification settings</string>
     <string name="open_notification_settings_summary">Open the settings to further change how we notify you!</string>
@@ -154,10 +154,10 @@
     <string name="app_not_configured">Round Sync is not configured</string>
     <string name="open_app_to_configure">Please open the app to set it up first</string>
     <string name="error_retrieving_files">Error retrieving files</string>
-    <string name="background_service_broadcast" translatable="false">ca.pkay.rcexplorer.BACKGROUND_SERVICE_BROADCAST</string>
-    <string name="background_service_broadcast_data_remote" translatable="false">ca.pkay.rcexplorer.BACKGROUND_SERVICE_BROADCAST_DATA_REMOTE</string>
-    <string name="background_service_broadcast_data_path" translatable="false">ca.pkay.rcexplorer.BACKGROUND_SERVICE_BROADCAST_DATA_PATH</string>
-    <string name="background_service_broadcast_data_path2" translatable="false">ca.pkay.rcexplorer.BACKGROUND_SERVICE_BROADCAST_DATA_PATH2</string>
+    <string name="background_service_broadcast" translatable="false">com.hollyh4rt.r4und51nk.BACKGROUND_SERVICE_BROADCAST</string>
+    <string name="background_service_broadcast_data_remote" translatable="false">com.hollyh4rt.r4und51nk.BACKGROUND_SERVICE_BROADCAST_DATA_REMOTE</string>
+    <string name="background_service_broadcast_data_path" translatable="false">com.hollyh4rt.r4und51nk.BACKGROUND_SERVICE_BROADCAST_DATA_PATH</string>
+    <string name="background_service_broadcast_data_path2" translatable="false">com.hollyh4rt.r4und51nk.BACKGROUND_SERVICE_BROADCAST_DATA_PATH2</string>
     <string name="sync_service_notification_channel_description">Background service for sync</string>
     <string name="moving_info">Moving…</string>
     <string name="deleting_info">Deleting…</string>
