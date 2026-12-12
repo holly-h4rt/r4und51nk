@@ -189,13 +189,6 @@
     <string name="next">Next</string>
     <string name="title_activity_remote_config">Select type</string>
     <string name="error_exporting_config_file">Error exporting config file</string>
-    <string name="app_update_notification_title">App update available!</string>
-    <string name="app_update_notification_description">Version %1$s was found! Do you want to apply it?</string>
-    <string name="app_updates_notification_action_ignore">Ignore Update</string>
-    <string name="app_updates_notification_action_apply">Apply Update</string>
-    <string name="app_updates_notifications">Get notified about app updates</string>
-    <string name="app_update_notification_channel_name">Update Notifications</string>
-    <string name="app_update_notification_channel_description">Shows notifications related to app updates</string>
     <string name="delete_remote_title">Delete remote?</string>
     <string name="rename_remote">Rename Remote</string>
     <string name="empty_trash">Empty trash</string>
@@ -588,10 +581,6 @@
     <string name="worker_move_success">Move was successful!</string>
     <string name="worker_download_initialtitle">Downloading…</string>
     <string name="worker_upload_initialtitle">Uploading…</string>
-    <string name="appupdate_incompatible">This update is incompatible with your device!</string>
-    <string name="appupdate_outofstorage">You do not have sufficient free space to install this app!</string>
-    <string name="appupdate_corrupted">The downloaded apk was damaged!</string>
-    <string name="appupdate_conflicting">The newer version does not match your installed app!</string>
     <string name="is_this_trigger_enabled">Is this trigger enabled?</string>
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
@@ -609,17 +598,13 @@
     <string name="attachment_summary_off">Only download attachments when manually requested</string>
     <string name="wrap_filenames_summary">Filenames will be truncated in the middle if they are too long. Otherwise they are shown in multiple lines.</string>
     <string name="pref_send_sigquit_button">Kill!</string>
-    <string name="app_update_title">Updates</string>
     <string name="preference_dialog_filesize_label">Filesize</string>
     <string name="preference_category_header_thumbnails">Thumbnails</string>
     <string name="preference_category_header_proxy">Proxy</string>
     <string name="preference_category_header_background_work">Background Work</string>
     <string name="preference_category_header_logging">Logging</string>
     <string name="preference_category_header_rclone">Rclone</string>
-    <string name="preference_category_header_updates">Updates</string>
     <string name="preference_category_header_reports">Reports</string>
     <string name="pref_proxy_user">Username</string>
     <string name="pref_proxy_password">Password</string>
-    <string name="intro_update_checks_title">Update Notifications</string>
-    <string name="intro_update_checks_description">If you want to recieve updates, you can enable the switch below! We will notify if an update is available, and you can then choose to apply it.</string>
 </resources>
