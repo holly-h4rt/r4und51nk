@@ -13,7 +13,7 @@ android {
     defaultConfig {
         generatedDensities = []
         vectorDrawables.generatedDensities = []
-        applicationId 'de.felixnuesse.extract'
+        applicationId 'com.hollyh4rt.r4und51nk'
         minSdkVersion 23
         compileSdk 35
         targetSdkVersion 34
