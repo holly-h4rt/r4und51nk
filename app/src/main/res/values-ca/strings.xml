@@ -174,13 +174,6 @@
     <string name="next">Següent</string>
     <string name="title_activity_remote_config">Selecciona el tipus</string>
     <string name="error_exporting_config_file">Error en exportar el fitxer de configuració</string>
-    <string name="app_update_notification_title">Hi ha una actualització de l\'aplicació!</string>
-    <string name="app_update_notification_description">S\'ha trobat la versió %1$s! La vols actualitzar?</string>
-    <string name="app_updates_notification_action_ignore">Ignora l\'actualització</string>
-    <string name="app_updates_notification_action_apply">Actualitza</string>
-    <string name="app_updates_notifications">Notifica\'m les actualitzacions</string>
-    <string name="app_update_notification_channel_name">Notificació de les actualitzacions</string>
-    <string name="app_update_notification_channel_description">Mostra les notificacions referides a les actualitzacions de l\'aplicació</string>
     <string name="delete_remote_title">Suprimeixo el remot?</string>
     <string name="rename_remote">Canvia el nom del remot</string>
     <string name="empty_trash">Buida la paperera</string>
@@ -563,10 +556,6 @@
     <string name="worker_move_success">S\'ha mogut amb èxit!</string>
     <string name="worker_download_initialtitle">Descarregant…</string>
     <string name="worker_upload_initialtitle">Pujant…</string>
-    <string name="appupdate_incompatible">Aquesta actualització és incompatible amb el teu dispositiu!</string>
-    <string name="appupdate_outofstorage">No hi ha prou espai lliure per instal·lar aquesta aplicació!</string>
-    <string name="appupdate_corrupted">L\'APK que has descarregat està malmesa!</string>
-    <string name="appupdate_conflicting">La nova versió no concorda amb la que tens instal·lada!</string>
     <string name="is_this_trigger_enabled">Aquest disparador està habilitat?</string>
     <!-- Preference Titles -->
     <string name="messages_header">Missatges</string>
@@ -583,17 +572,13 @@
     <string name="attachment_summary_off">Descarrega els adjunts només en sol·licitar-ho manualment</string>
     <string name="wrap_filenames_summary">Els noms dels fitxers es tallaran si són massa llargs. Tot i això es mostraran en diverses línies.</string>
     <string name="pref_send_sigquit_button">Atura!</string>
-    <string name="app_update_title">Actualitzacions</string>
     <string name="preference_dialog_filesize_label">Mida del fitxer</string>
     <string name="preference_category_header_thumbnails">Miniatures</string>
     <string name="preference_category_header_proxy">Servidor intermediari</string>
     <string name="preference_category_header_background_work">Funcionament en segon pla</string>
     <string name="preference_category_header_logging">Registres</string>
     <string name="preference_category_header_rclone">Rclone</string>
-    <string name="preference_category_header_updates">Actualitzacions</string>
     <string name="preference_category_header_reports">Informes</string>
     <string name="pref_proxy_user">Nom d\'usuari</string>
     <string name="pref_proxy_password">Contrasenya</string>
-    <string name="intro_update_checks_title">Notificacions d\'actualització</string>
-    <string name="intro_update_checks_description">Si vols rebre actualitzacions pots habilitar l\'interruptor que hi ha a sota! Quan hi hagi una actualització t\'ho farem saber i podràs triar si instal·lar-la o no.</string>
 </resources>

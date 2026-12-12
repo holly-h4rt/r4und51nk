@@ -79,7 +79,6 @@ import com.hollyh4rt.r4und51nk.util.ActivityHelper;
 import com.hollyh4rt.r4und51nk.util.FLog;
 import com.hollyh4rt.r4und51nk.util.PermissionManager;
 import com.hollyh4rt.r4und51nk.util.SharedPreferencesUtil;
-import com.hollyh4rt.r4und51nk.updates.UpdateChecker;
 import es.dmoral.toasty.Toasty;
 import java9.util.stream.Stream;
 
@@ -215,8 +214,6 @@ public class MainActivity extends AppCompatActivity
         updatePermissionFragmentVisibility();
         TriggerService triggerService = new TriggerService(context);
         triggerService.queueTrigger();
-
-        (new UpdateChecker(this)).schedule();
     }
 
     @Override

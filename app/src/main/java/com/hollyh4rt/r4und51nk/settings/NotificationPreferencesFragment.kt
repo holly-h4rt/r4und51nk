@@ -1,32 +1,20 @@
 package com.hollyh4rt.r4und51nk.settings
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
 import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.PreferenceManager
 import com.hollyh4rt.r4und51nk.R
 import com.hollyh4rt.r4und51nk.settings.preferences.ButtonPreference
-import com.hollyh4rt.r4und51nk.updates.UpdateChecker
 import es.dmoral.toasty.Toasty
 
 
-class NotificationPreferencesFragment : PreferenceFragmentCompat(),
-    SharedPreferences.OnSharedPreferenceChangeListener {
-
-    private lateinit var sharedPreferences: SharedPreferences
+class NotificationPreferencesFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings_notification_preferences, rootKey)
-        sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         requireActivity().title = getString(R.string.notifications_pref_title)
-
-        if(UpdateChecker(requireContext()).isManagedInstallation()) {
-            findPreference<PreferenceCategory>("TempKeyUpdateGroup")?.isVisible = false
-        }
 
         val notificationSettings = findPreference<Preference>("TempKeyNotificationSettings") as ButtonPreference
         notificationSettings.setButtonText(getString(R.string.open_notification_settings_button))
@@ -46,22 +34,6 @@ class NotificationPreferencesFragment : PreferenceFragmentCompat(),
             } else {
                 Toasty.error(requireContext(), "Couldn't find activity to start", Toast.LENGTH_SHORT, true).show()
             }
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        preferenceManager.sharedPreferences!!.registerOnSharedPreferenceChangeListener(this)
-    }
-
-    override fun onPause() {
-        preferenceManager.sharedPreferences!!.unregisterOnSharedPreferenceChangeListener(this)
-        super.onPause()
-    }
-
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if(key == getString(R.string.pref_key_app_updates)) {
-            UpdateChecker(requireContext()).schedule()
         }
     }
 
