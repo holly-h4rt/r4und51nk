@@ -5,8 +5,10 @@ apply plugin: 'kotlinx-serialization'
 android {
     signingConfigs {
         release {
-            keyAlias 'fdroid'
-            storeFile file('.config/android/roundsync.keystore')
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: '.config/android/roundsync.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: project.findProperty('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS') ?: 'fdroid'
+            keyPassword System.getenv('KEY_PASSWORD') ?: project.findProperty('KEY_PASSWORD')
         }
     }
     ndkVersion project.properties['com.hollyh4rt.r4und51nk.ndkVersion']
