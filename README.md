@@ -72,14 +72,6 @@ The intent needs the following:
 - [Toasty](https://github.com/GrenderG/Toasty) - The usual Toast, but with steroids.
 - Icons from [Flaticon](https://www.flaticon.com) courtesy of [Smashicons](https://www.flaticon.com/authors/smashicons) and [Freepik](https://www.flaticon.com/authors/freepik)
 
-
-## Contributing
-See [CONTRIBUTING](./CONTRIBUTING.md)
-
-Anyone is welcome to contribute and help out. However, hate, discrimination and racism are decidedly unwelcome here. If you feel offended by this, you might belong to the group of people who are not welcome. I will not tolerate hate in any way.
-
-If you want to add more translations, see our [weblate-project](https://hosted.weblate.org/projects/round-sync/round-sync/)!
-
 ## Developing
 
 You should first make sure you have:
