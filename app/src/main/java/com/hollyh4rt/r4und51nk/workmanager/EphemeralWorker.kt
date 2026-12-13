@@ -26,6 +26,7 @@ import com.hollyh4rt.r4und51nk.util.FLog
 import com.hollyh4rt.r4und51nk.util.SyncLog
 import com.hollyh4rt.r4und51nk.util.WifiConnectivitiyUtil
 import com.hollyh4rt.r4und51nk.extensions.tag
+import com.hollyh4rt.r4und51nk.notifications.implementations.CopyWorkerNotification
 import com.hollyh4rt.r4und51nk.notifications.implementations.DownloadWorkerNotification
 import org.json.JSONException
 import org.json.JSONObject
@@ -55,6 +56,10 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
 
         const val MOVE_FILE = "MOVE_FILE"
         const val MOVE_TARGETPATH = "MOVE_TARGETPATH"
+
+        const val COPY_FILE = "COPY_FILE"
+        const val DESTINATION_REMOTE = "DESTINATION_REMOTE"
+        const val DESTINATION_PATH = "DESTINATION_PATH"
 
         const val DELETE_FILE = "DELETE_FILE"
     }
@@ -140,15 +145,37 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
                     Type.MOVE -> {
                         val target = inputData.getString(MOVE_TARGETPATH)
                         val fileItem = getFileitemFromParcel(MOVE_FILE)
+                        val dstRemote = if (inputData.keyValueMap.containsKey(DESTINATION_REMOTE)) {
+                            getRemoteitemFromParcel(DESTINATION_REMOTE)
+                        } else {
+                            null
+                        }
 
                         if(fileItem == null){
                             log("$MOVE_FILE: No valid target was passed!")
                             return Result.failure()
                         }
 
-                        sRcloneProcess = Rclone(mContext).moveTo(
+                        sRcloneProcess = if (dstRemote != null) {
+                            Rclone(mContext).moveTo(remoteItem, fileItem, dstRemote, target)
+                        } else {
+                            Rclone(mContext).moveTo(remoteItem, fileItem, target)
+                        }
+                    }
+                    Type.COPY -> {
+                        val target = inputData.getString(DESTINATION_PATH) ?: ""
+                        val fileItem = getFileitemFromParcel(COPY_FILE)
+                        val dstRemote = getRemoteitemFromParcel(DESTINATION_REMOTE)
+
+                        if(dstRemote == null){
+                            log("$COPY_FILE: No valid target was passed!")
+                            return Result.failure()
+                        }
+
+                        sRcloneProcess = Rclone(mContext).copyTo(
                             remoteItem,
                             fileItem,
+                            dstRemote,
                             target
                         )
                     }
@@ -167,6 +194,17 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
                     }
                 }
                 handleSync(mTitle)
+
+                if (failureReason == FAILURE_REASON.NO_FAILURE
+                    && (type == Type.COPY || type == Type.MOVE)
+                    && inputData.keyValueMap.containsKey(DESTINATION_REMOTE)
+                ) {
+                    val dstRemote = getRemoteitemFromParcel(DESTINATION_REMOTE)
+                    val dstPath = inputData.getString(if (type == Type.COPY) DESTINATION_PATH else MOVE_TARGETPATH)
+                    if (dstRemote != null) {
+                        sendUploadFinishedBroadcast(dstRemote.name, dstPath)
+                    }
+                }
             } else {
                 log("Preconditions are not met!")
                 postSync()
@@ -201,6 +239,7 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
             Type.UPLOAD -> UploadWorkerNotification(mContext)
             Type.DELETE -> DeleteWorkerNotification(mContext)
             Type.MOVE -> MoveWorkerNotification(mContext)
+            Type.COPY -> CopyWorkerNotification(mContext)
         }
     }
 
@@ -248,6 +287,7 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
             }
         } else {
             log("Sync: No Rclone Process!")
+            failureReason = FAILURE_REASON.RCLONE_ERROR
         }
         mNotificationManager?.cancelSyncNotification(ongoingNotificationID)
     }
@@ -466,6 +506,9 @@ class EphemeralWorker (private var mContext: Context, workerParams: WorkerParame
             }
             Type.MOVE -> {
                 getFileitemFromParcel(MOVE_FILE)
+            }
+            Type.COPY -> {
+                getFileitemFromParcel(COPY_FILE)
             }
             Type.DELETE -> {
                 getFileitemFromParcel(DELETE_FILE)

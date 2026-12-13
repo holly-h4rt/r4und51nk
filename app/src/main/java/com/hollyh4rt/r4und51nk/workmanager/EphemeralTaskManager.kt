@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.hollyh4rt.r4und51nk.Items.FileItem
 import com.hollyh4rt.r4und51nk.Items.RemoteItem
+import com.hollyh4rt.r4und51nk.notifications.implementations.CopyWorkerNotification
 import com.hollyh4rt.r4und51nk.notifications.implementations.DeleteWorkerNotification
 import com.hollyh4rt.r4und51nk.notifications.implementations.DownloadWorkerNotification
 import com.hollyh4rt.r4und51nk.notifications.implementations.MoveWorkerNotification
@@ -69,6 +70,46 @@ class EphemeralTaskManager(private var mContext: Context) {
 
             addFileItemToData(EphemeralWorker.MOVE_FILE, file, data)
             data.putString(EphemeralWorker.MOVE_TARGETPATH, currentPath)
+            EphemeralTaskManager(context).work(data.build(), "")
+        }
+
+        fun queueMove(
+            context: Context,
+            srcRemote: RemoteItem,
+            file: FileItem,
+            dstRemote: RemoteItem,
+            dstPath: String
+        ) {
+
+            MoveWorkerNotification(context).generateChannels()
+
+            val data = Data.Builder()
+            data.putString(EphemeralWorker.EPHEMERAL_TYPE, Type.MOVE.name)
+            addRemoteItemToData(EphemeralWorker.REMOTE, srcRemote, data)
+            addRemoteItemToData(EphemeralWorker.DESTINATION_REMOTE, dstRemote, data)
+
+            addFileItemToData(EphemeralWorker.MOVE_FILE, file, data)
+            data.putString(EphemeralWorker.MOVE_TARGETPATH, dstPath)
+            EphemeralTaskManager(context).work(data.build(), "")
+        }
+
+        fun queueCopy(
+            context: Context,
+            srcRemote: RemoteItem,
+            file: FileItem,
+            dstRemote: RemoteItem,
+            dstPath: String
+        ) {
+
+            CopyWorkerNotification(context).generateChannels()
+
+            val data = Data.Builder()
+            data.putString(EphemeralWorker.EPHEMERAL_TYPE, Type.COPY.name)
+            addRemoteItemToData(EphemeralWorker.REMOTE, srcRemote, data)
+            addRemoteItemToData(EphemeralWorker.DESTINATION_REMOTE, dstRemote, data)
+
+            addFileItemToData(EphemeralWorker.COPY_FILE, file, data)
+            data.putString(EphemeralWorker.DESTINATION_PATH, dstPath)
             EphemeralTaskManager(context).work(data.build(), "")
         }
 

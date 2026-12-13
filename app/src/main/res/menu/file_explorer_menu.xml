@@ -23,6 +23,16 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_copy_to_remote"
+        android:title="@string/copy_to_remote"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_move_to_remote"
+        android:title="@string/move_to_remote"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_rename"
         android:title="@string/rename"
         app:showAsAction="never" />

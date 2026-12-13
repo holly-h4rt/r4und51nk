@@ -36,6 +36,11 @@
             android:key="@string/pref_key_wifi_only_transfers"
             android:title="@string/transfer_only_on_wifi"
             app:summary="@string/transfer_only_on_wifi_summary" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="@string/pref_key_server_side_across_configs"
+            android:title="@string/server_side_across_configs"
+            app:summary="@string/server_side_across_configs_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/preference_category_header_proxy">

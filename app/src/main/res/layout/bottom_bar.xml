@@ -95,7 +95,7 @@
                 android:layout_weight="1" />
 
             <LinearLayout
-                android:id="@+id/file_rename"
+                android:id="@+id/file_copy"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="?selectableItemBackgroundBorderless"
@@ -107,9 +107,9 @@
                 <ImageView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/rename"
+                    android:contentDescription="@string/copy"
                     android:paddingTop="6dp"
-                    android:src="@drawable/ic_edit" />
+                    android:src="@drawable/ic_content_copy" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -117,7 +117,7 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="10dp"
-                    android:text="@string/rename"
+                    android:text="@string/copy"
                     android:textSize="12sp" />
             </LinearLayout>
 

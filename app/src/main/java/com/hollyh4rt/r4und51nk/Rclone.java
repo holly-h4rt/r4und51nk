@@ -145,12 +145,21 @@ public class Rclone {
         command.add("--config");
         command.add(rcloneConf);
 
+        if (isServerSideAcrossConfigsEnabled()) {
+            command.add("--server-side-across-configs");
+        }
+
         if(loggingEnabled) {
             command.add("-vvv");
         }
 
         command.addAll(args);
         return createCommand(command);
+    }
+
+    private boolean isServerSideAcrossConfigsEnabled() {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(context.getString(R.string.pref_key_server_side_across_configs), true);
     }
 
     public String[] getRcloneEnv(String... overwriteOptions) {
@@ -894,6 +903,69 @@ public class Rclone {
         }
 
         return process;
+    }
+
+    private String buildRemotePath(RemoteItem remote, String path) {
+        String localRemotePath = "";
+        if (remote.isRemoteType(RemoteItem.LOCAL) && !remote.isAlias() && !remote.isCrypt() && !remote.isCache()) {
+            localRemotePath = getLocalRemotePathPrefix(remote, context) + "/";
+        }
+        String relativePath = normalizeRelativePath(remote, path);
+        if (relativePath.isEmpty()) {
+            return remote.getName() + ":" + localRemotePath;
+        }
+        return remote.getName() + ":" + localRemotePath + relativePath;
+    }
+
+    private String normalizeRelativePath(RemoteItem remote, String path) {
+        if (path == null) {
+            return "";
+        }
+        String root = "//" + remote.getName();
+        if (path.equals(root)) {
+            return "";
+        }
+        if (path.startsWith(root + "/")) {
+            return path.substring(root.length() + 1);
+        }
+        while (path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        return path;
+    }
+
+    public Process copyTo(RemoteItem srcRemote, FileItem srcItem, RemoteItem dstRemote, String dstPath) {
+        String src = buildRemotePath(srcRemote, srcItem.getPath());
+        String dst = buildRemotePath(dstRemote, dstPath);
+        if (!dst.endsWith(":") && !dst.endsWith("/")) {
+            dst += "/";
+        }
+        dst += srcItem.getName();
+        String[] command = createCommandWithOptions("copyto", src, dst);
+        String[] env = getRcloneEnv();
+        try {
+            return getRuntimeProcess(command, env);
+        } catch (IOException e) {
+            FLog.e(TAG, "copyTo: error starting rclone", e);
+            return null;
+        }
+    }
+
+    public Process moveTo(RemoteItem srcRemote, FileItem moveItem, RemoteItem dstRemote, String dstPath) {
+        String src = buildRemotePath(srcRemote, moveItem.getPath());
+        String dst = buildRemotePath(dstRemote, dstPath);
+        if (!dst.endsWith(":") && !dst.endsWith("/")) {
+            dst += "/";
+        }
+        dst += moveItem.getName();
+        String[] command = createCommandWithOptions("moveto", src, dst);
+        String[] env = getRcloneEnv();
+        try {
+            return getRuntimeProcess(command, env);
+        } catch (IOException e) {
+            FLog.e(TAG, "moveTo: error starting rclone", e);
+            return null;
+        }
     }
 
     public Boolean moveTo(RemoteItem remote, String oldFile, String newFile) {

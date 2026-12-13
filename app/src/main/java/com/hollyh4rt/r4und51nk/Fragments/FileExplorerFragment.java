@@ -73,6 +73,7 @@ import com.hollyh4rt.r4und51nk.Dialogs.InputDialog;
 import com.hollyh4rt.r4und51nk.Dialogs.LinkDialog;
 import com.hollyh4rt.r4und51nk.Dialogs.LoadingDialog;
 import com.hollyh4rt.r4und51nk.Dialogs.OpenAsDialog;
+import com.hollyh4rt.r4und51nk.Dialogs.RemoteDestinationDialog;
 import com.hollyh4rt.r4und51nk.Dialogs.ServeDialog;
 import com.hollyh4rt.r4und51nk.Dialogs.SortDialog;
 import com.hollyh4rt.r4und51nk.FileComparators;
@@ -108,7 +109,8 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                                                                 InputDialog.OnPositive,
                                                                 GoToDialog.Callbacks,
                                                                 SortDialog.OnClickListener,
-                                                                ServeDialog.Callback {
+                                                                ServeDialog.Callback,
+                                                                RemoteDestinationDialog.OnDestinationSelectedListener {
 
     public static final int STREAMING_INTENT_RESULT = 468;
     private static final String TAG = "FileExplorerFragment";
@@ -129,6 +131,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private final String SAVED_MOVE_START_PATH = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_MOVE_START_PATH";
     private final String SAVED_SYNC_DIRECTION = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_SYNC_DIRECTION";
     private final String SAVED_SYNC_REMOTE_PATH = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_SYNC_REMOTE_PATH";
+    private final String SAVED_TRANSFER_ITEMS = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_TRANSFER_ITEMS";
+    private final String SAVED_TRANSFER_DESTINATION = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_TRANSFER_DESTINATION";
+    private final String SAVED_TRANSFER_IS_MOVE = "com.hollyh4rt.r4und51nk.FILE_EXPLORER_FRAG_TRANSFER_IS_MOVE";
     private String originalToolbarTitle;
     private Stack<String> pathStack;
     private Map<String, Integer> directoryPosition;
@@ -137,6 +142,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
     private String moveStartPath;
     private List<FileItem> downloadList;
     private FileItem renameItem;
+    private List<FileItem> pendingTransferItems;
+    private RemoteItem pendingTransferDestination;
+    private boolean pendingTransferIsMove;
     private BreadcrumbView breadcrumbView;
     private Rclone rclone;
     private RemoteItem remote;
@@ -412,6 +420,11 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         if (syncRemotePath != null) {
             outState.putString(SAVED_SYNC_REMOTE_PATH, syncRemotePath);
         }
+        if (pendingTransferItems != null && !pendingTransferItems.isEmpty()) {
+            outState.putParcelableArrayList(SAVED_TRANSFER_ITEMS, new ArrayList<>(pendingTransferItems));
+            outState.putParcelable(SAVED_TRANSFER_DESTINATION, pendingTransferDestination);
+            outState.putBoolean(SAVED_TRANSFER_IS_MOVE, pendingTransferIsMove);
+        }
         if (LargeParcel.calculateBundleSize(outState) > 250 * 1024) {
             outState.remove(SAVED_CONTENT);
         }
@@ -447,6 +460,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         moveStartPath = savedInstanceState.getString(SAVED_MOVE_START_PATH);
         syncDirection = savedInstanceState.getInt(SAVED_SYNC_DIRECTION, -1);
         syncRemotePath = savedInstanceState.getString(SAVED_SYNC_REMOTE_PATH);
+        pendingTransferItems = savedInstanceState.getParcelableArrayList(SAVED_TRANSFER_ITEMS);
+        pendingTransferDestination = savedInstanceState.getParcelable(SAVED_TRANSFER_DESTINATION);
+        pendingTransferIsMove = savedInstanceState.getBoolean(SAVED_TRANSFER_IS_MOVE, false);
     }
 
     private void setFabBehaviour(boolean enableSnackBarBehaviour) {
@@ -834,12 +850,9 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             downloadFiles();
         });
 
-        view.findViewById(R.id.file_move).setOnClickListener(v -> moveFiles(recyclerViewAdapter.getSelectedItems()));
+        view.findViewById(R.id.file_move).setOnClickListener(v -> showMoveOptions(recyclerViewAdapter.getSelectedItems()));
 
-        view.findViewById(R.id.file_rename).setOnClickListener(v -> {
-            renameItem = recyclerViewAdapter.getSelectedItems().get(0);
-            renameFiles();
-        });
+        view.findViewById(R.id.file_copy).setOnClickListener(v -> startRemoteTransfer(recyclerViewAdapter.getSelectedItems(), false));
 
         view.findViewById(R.id.file_delete).setOnClickListener(v -> deleteFiles(recyclerViewAdapter.getSelectedItems()));
         view.findViewById(R.id.cancel_move).setOnClickListener(v -> cancelMoveClicked());
@@ -957,6 +970,77 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
         Toasty.info(context, getString(R.string.moving_info), Toast.LENGTH_SHORT, true).show();
         moveList.clear();
         moveStartPath = null;
+    }
+
+    private void showMoveOptions(List<FileItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        CharSequence[] options = new CharSequence[]{
+                getString(R.string.move_within_remote),
+                getString(R.string.move_to_remote)
+        };
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.move)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        moveFiles(items);
+                    } else {
+                        startRemoteTransfer(items, true);
+                    }
+                })
+                .show();
+    }
+
+    private void startRemoteTransfer(List<FileItem> items, boolean move) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        pendingTransferItems = new ArrayList<>(items);
+        pendingTransferIsMove = move;
+        pendingTransferDestination = null;
+
+        List<RemoteItem> remotes = new ArrayList<>(rclone.getRemotes());
+        if (remotes.isEmpty()) {
+            Toasty.error(context, getString(R.string.error_getting_remotes), Toast.LENGTH_SHORT, true).show();
+            pendingTransferItems = null;
+            return;
+        }
+        RemoteItem.prepareDisplay(context, remotes);
+        Collections.sort(remotes);
+
+        CharSequence[] names = new CharSequence[remotes.size()];
+        for (int i = 0; i < remotes.size(); i++) {
+            names[i] = remotes.get(i).getDisplayName();
+        }
+
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.select_destination_remote)
+                .setItems(names, (dialog, which) -> {
+                    pendingTransferDestination = remotes.get(which);
+                    RemoteDestinationDialog destinationDialog = new RemoteDestinationDialog()
+                            .setRemote(pendingTransferDestination)
+                            .setTitle(R.string.select_destination);
+                    destinationDialog.show(getChildFragmentManager(), "remote destination");
+                })
+                .show();
+    }
+
+    @Override
+    public void onDestinationSelected(String path) {
+        if (pendingTransferItems == null || pendingTransferItems.isEmpty() || pendingTransferDestination == null) {
+            return;
+        }
+        for (FileItem item : pendingTransferItems) {
+            if (pendingTransferIsMove) {
+                EphemeralTaskManager.Companion.queueMove(context, remote, item, pendingTransferDestination, path);
+            } else {
+                EphemeralTaskManager.Companion.queueCopy(context, remote, item, pendingTransferDestination, path);
+            }
+        }
+        Toasty.info(context, getString(pendingTransferIsMove ? R.string.moving_info : R.string.copying_info), Toast.LENGTH_SHORT, true).show();
+        pendingTransferItems = null;
+        pendingTransferDestination = null;
     }
 
     private void showCancelButtonInToolbar() {
@@ -1237,13 +1321,6 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             setFabBehaviour(false);
             setOptionsMenuVisibility(false);
             showCancelButtonInToolbar();
-            if (numOfSelected > 1) {
-                ((FragmentActivity) context).findViewById(R.id.file_rename).setAlpha(.5f);
-                ((FragmentActivity) context).findViewById(R.id.file_rename).setClickable(false);
-            } else {
-                ((FragmentActivity) context).findViewById(R.id.file_rename).setAlpha(1f);
-                ((FragmentActivity) context).findViewById(R.id.file_rename).setClickable(true);
-            }
         }
     }
 
@@ -1318,6 +1395,12 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
                     break;
                 case R.id.action_move:
                     moveFiles(Collections.singletonList(fileItem));
+                    break;
+                case R.id.action_copy_to_remote:
+                    startRemoteTransfer(Collections.singletonList(fileItem), false);
+                    break;
+                case R.id.action_move_to_remote:
+                    startRemoteTransfer(Collections.singletonList(fileItem), true);
                     break;
                 case R.id.action_rename:
                     renameItem = fileItem;
