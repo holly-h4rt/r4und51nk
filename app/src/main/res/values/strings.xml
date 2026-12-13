@@ -130,6 +130,8 @@
     <string name="dark_theme">Dark theme</string>
     <string name="transfer_only_on_wifi">Transfer files only over Wi-Fi</string>
     <string name="transfer_only_on_wifi_summary">Require Wi-Fi connection for file transfers</string>
+    <string name="server_side_across_configs">Server-side cross-remote transfers</string>
+    <string name="server_side_across_configs_summary">Try to copy or move directly between remotes without downloading to this device. Falls back automatically when the provider does not support it.</string>
     <string name="pref_use_proxy_title">Use Proxy</string>
     <string name="pref_use_proxy_summary">Use proxy for all supported data transfers (HTTP, HTTPS)</string>
     <string name="pref_proxy_protocol">Proxy Protocol</string>
@@ -158,7 +160,13 @@
     <string name="background_service_broadcast_data_path2" translatable="false">com.hollyh4rt.r4und51nk.BACKGROUND_SERVICE_BROADCAST_DATA_PATH2</string>
     <string name="sync_service_notification_channel_description">Background service for sync</string>
     <string name="moving_info">Moving…</string>
+    <string name="copying_info">Copying…</string>
     <string name="deleting_info">Deleting…</string>
+    <string name="copy_to_remote">Copy to remote…</string>
+    <string name="move_to_remote">Move to remote…</string>
+    <string name="move_within_remote">Move within this remote</string>
+    <string name="select_destination_remote">Select destination remote</string>
+    <string name="error_copying_file">File copy error</string>
     <string name="operation_failed">Sync failed</string>
     <string name="operation_failed_unknown">%1$s could not be synchronized due to an unknown error</string>
     <string name="operation_failed_no_unmetered">Couldn\'t sync %1$s because of no Wi-Fi connection</string>
@@ -407,6 +415,10 @@
         <item quantity="zero">Nothing was moved.</item>
         <item quantity="other">%s was moved!</item>
     </plurals>
+    <plurals name="worker_copy_success_message">
+        <item quantity="zero">Nothing was copied.</item>
+        <item quantity="other">%s was copied!</item>
+    </plurals>
     <plurals name="worker_download_success_message">
         <item quantity="zero">Nothing was downloaded.</item>
         <item quantity="one">%s File was downloaded!</item>
@@ -571,12 +583,18 @@
     <string name="delete_service_notification_description">This notification shows deletions</string>
     <string name="move_service_notification_title">Moves</string>
     <string name="move_service_notification_description">This notification shows moves</string>
+    <string name="copy_service_notification_title">Copies</string>
+    <string name="copy_service_notification_description">This notification shows copies</string>
     <string name="worker_deleting_initialtitle">Deleting…</string>
     <string name="worker_deleting_success">Deleted!</string>
     <string name="worker_deleting_failed">Failed to delete files or folders!</string>
     <string name="worker_move_initialtitle">Moving…</string>
     <string name="worker_move_failed">Move failed!</string>
     <string name="worker_move_success">Move was successful!</string>
+    <string name="worker_copy_initialtitle">Copying…</string>
+    <string name="worker_copy_failed">Copy failed!</string>
+    <string name="worker_copy_cancelled">Copy cancelled</string>
+    <string name="worker_copy_success">Copy was successful!</string>
     <string name="worker_download_initialtitle">Downloading…</string>
     <string name="worker_upload_initialtitle">Uploading…</string>
     <string name="is_this_trigger_enabled">Is this trigger enabled?</string>

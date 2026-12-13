@@ -126,6 +126,9 @@ public class RcloneRcd {
                     "--rc-user", rcUser,
                     "--rc-pass", rcPass,
                     "--rc-serve"));
+            if (pref.getBoolean(context.getString(R.string.pref_key_server_side_across_configs), true)) {
+                parameters.add("--server-side-across-configs");
+            }
             if (pref.getBoolean(context.getString(R.string.pref_key_logs), false)) {
                 parameters.addAll(Arrays.asList(
                         "--log-file", logFile,
