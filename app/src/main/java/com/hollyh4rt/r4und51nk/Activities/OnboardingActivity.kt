@@ -29,7 +29,6 @@ class OnboardingActivity : AppIntro2(), SlideLeaveInterface {
         private const val latest_intro = intro_v2_5_2_completed
 
         private const val SLIDE_ID_WELCOME = "SLIDE_ID_WELCOME"
-        private const val SLIDE_ID_COMMUNITY = "SLIDE_ID_COMMUNITY"
         private const val SLIDE_ID_PERMCHANGE = "SLIDE_ID_PERMCHANGE"
         private const val SLIDE_ID_STORAGE = "SLIDE_ID_STORAGE"
         private const val SLIDE_ID_NOTIFICATIONS = "SLIDE_ID_NOTIFICATIONS"
@@ -83,16 +82,6 @@ class OnboardingActivity : AppIntro2(), SlideLeaveInterface {
                     id = SLIDE_ID_WELCOME,
                     callback = this
                 ))
-            switchColor()
-            addSlide(
-                IdentifiableAppIntroFragment.createInstance(
-                    title = getString(R.string.intro_community_title),
-                    description = getString(R.string.intro_community_description),
-                    imageDrawable = R.drawable.undraw_the_world_is_mine,
-                    backgroundColorRes = color,
-                    id = SLIDE_ID_COMMUNITY,
-                    callback = this
-                    ))
             switchColor()
         } else {
             addSlide(
