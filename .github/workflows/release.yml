@@ -33,7 +33,6 @@ jobs:
     timeout-minutes: 90
     env:
       FLAVOR: ${{ inputs.flavor || 'oss' }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - name: Check out tag
         uses: actions/checkout@v4
@@ -44,13 +43,16 @@ jobs:
       - name: Validate signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing required repository secret: $name"
-              exit 1
-            fi
-          done
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Missing required repository secret: KEYSTORE_BASE64"
+            exit 1
+          fi
+          if [ -z "${KEYSTORE_PASSWORD_SECRET:-}" ]; then
+            echo "::error::Missing required repository secret: KEYSTORE_PASSWORD"
+            exit 1
+          fi
 
       - name: Verify tag matches version
         run: |
@@ -96,6 +98,7 @@ jobs:
 
       - name: Validate signing keystore
         env:
+          KEYSTORE_PASSWORD_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS_SECRET: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD_SECRET: ${{ secrets.KEY_PASSWORD }}
         run: |
@@ -104,11 +107,36 @@ jobs:
             echo "::error::Decoded keystore is empty. Check that KEYSTORE_BASE64 contains a base64-encoded keystore."
             exit 1
           fi
-          if ! keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" > keystore-list.txt 2> keystore-error.txt; then
-            echo "::error::Cannot open the keystore with KEYSTORE_PASSWORD."
-            cat keystore-error.txt
+          echo "Keystore file: $(file -b "$KEYSTORE" 2>/dev/null || echo unknown)"
+          echo "Keystore size: $(wc -c < "$KEYSTORE") bytes"
+
+          open_keystore() {
+            keytool -list -keystore "$KEYSTORE" -storepass "$1" > keystore-list.txt 2>&1
+          }
+
+          STORE_PASSWORD_TO_USE=""
+          if open_keystore "$KEYSTORE_PASSWORD_SECRET"; then
+            STORE_PASSWORD_TO_USE="$KEYSTORE_PASSWORD_SECRET"
+          else
+            echo "KEYSTORE_PASSWORD did not open the keystore. keytool output:"
+            cat keystore-list.txt
+            for candidate in \
+              "$(printf '%s' "$KEYSTORE_PASSWORD_SECRET" | tr -d '\r\n')" \
+              "$KEY_PASSWORD_SECRET" \
+              "$(printf '%s' "$KEY_PASSWORD_SECRET" | tr -d '\r\n')"; do
+              if [ -n "$candidate" ] && [ "$candidate" != "$KEYSTORE_PASSWORD_SECRET" ] && open_keystore "$candidate"; then
+                echo "::warning::Opened the keystore with an alternate password. Update KEYSTORE_PASSWORD to the correct value."
+                STORE_PASSWORD_TO_USE="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$STORE_PASSWORD_TO_USE" ]; then
+            echo "::error::Cannot open the keystore with KEYSTORE_PASSWORD or KEY_PASSWORD. Check the keystore and passwords."
+            cat keystore-list.txt
             exit 1
           fi
+
           ALIASES="$(awk -F, '/PrivateKeyEntry/ {gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1}' keystore-list.txt)"
           if [ -z "$ALIASES" ]; then
             echo "::error::The keystore does not contain a private key entry."
@@ -138,6 +166,7 @@ jobs:
               exit 1
             fi
           fi
+
           cat > KeyCheck.java <<'EOF'
           import java.io.File;
           import java.security.KeyStore;
@@ -151,25 +180,36 @@ jobs:
               }
           }
           EOF
-          KEY_PASSWORD_TO_USE="$KEY_PASSWORD_SECRET"
-          if [ -z "$KEY_PASSWORD_TO_USE" ]; then
-            echo "KEY_PASSWORD secret is not set; trying KEYSTORE_PASSWORD for the key."
-            KEY_PASSWORD_TO_USE="$KEYSTORE_PASSWORD"
-          fi
-          if ! java KeyCheck.java "$KEYSTORE" "$KEYSTORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD_TO_USE" > key-check.log 2>&1; then
-            if [ "$KEY_PASSWORD_TO_USE" != "$KEYSTORE_PASSWORD" ] \
-              && java KeyCheck.java "$KEYSTORE" "$KEYSTORE_PASSWORD" "$ALIAS" "$KEYSTORE_PASSWORD" > key-check.log 2>&1; then
-              echo "::warning::KEY_PASSWORD does not unlock key '$ALIAS'; using KEYSTORE_PASSWORD instead."
-              KEY_PASSWORD_TO_USE="$KEYSTORE_PASSWORD"
-            else
-              echo "::error::Cannot read key '$ALIAS' with KEY_PASSWORD or KEYSTORE_PASSWORD."
-              cat key-check.log
-              exit 1
+
+          key_works() {
+            java KeyCheck.java "$KEYSTORE" "$STORE_PASSWORD_TO_USE" "$ALIAS" "$1" > key-check.log 2>&1
+          }
+
+          KEY_PASSWORD_TO_USE=""
+          for candidate in \
+            "$KEY_PASSWORD_SECRET" \
+            "$(printf '%s' "$KEY_PASSWORD_SECRET" | tr -d '\r\n')" \
+            "$STORE_PASSWORD_TO_USE"; do
+            if [ -n "$candidate" ] && key_works "$candidate"; then
+              KEY_PASSWORD_TO_USE="$candidate"
+              if [ -z "$KEY_PASSWORD_SECRET" ]; then
+                echo "KEY_PASSWORD secret is not set; using the store password for the key."
+              elif [ "$candidate" != "$KEY_PASSWORD_SECRET" ]; then
+                echo "::warning::KEY_PASSWORD does not unlock key '$ALIAS'; using an alternate password. Update KEY_PASSWORD to the correct value."
+              fi
+              break
             fi
+          done
+          if [ -z "$KEY_PASSWORD_TO_USE" ]; then
+            echo "::error::Cannot read key '$ALIAS' with KEY_PASSWORD or KEYSTORE_PASSWORD."
+            cat key-check.log
+            exit 1
           fi
+
+          echo "KEYSTORE_PASSWORD=$STORE_PASSWORD_TO_USE" >> "$GITHUB_ENV"
           echo "KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=$KEY_PASSWORD_TO_USE" >> "$GITHUB_ENV"
-          rm -f KeyCheck.java keystore-list.txt keystore-error.txt key-check.log
+          rm -f KeyCheck.java keystore-list.txt key-check.log
 
       - name: Build signed APKs and AAB
         run: |
