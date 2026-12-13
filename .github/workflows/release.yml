@@ -34,8 +34,6 @@ jobs:
     env:
       FLAVOR: ${{ inputs.flavor || 'oss' }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
     steps:
       - name: Check out tag
         uses: actions/checkout@v4
@@ -47,7 +45,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_PASSWORD; do
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
             if [ -z "${!name:-}" ]; then
               echo "::error::Missing required repository secret: $name"
               exit 1
@@ -95,6 +93,83 @@ jobs:
           mkdir -p app/.config/android
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > app/.config/android/roundsync.keystore
           chmod 600 app/.config/android/roundsync.keystore
+
+      - name: Validate signing keystore
+        env:
+          KEY_ALIAS_SECRET: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD_SECRET: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE=app/.config/android/roundsync.keystore
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::error::Decoded keystore is empty. Check that KEYSTORE_BASE64 contains a base64-encoded keystore."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" > keystore-list.txt 2> keystore-error.txt; then
+            echo "::error::Cannot open the keystore with KEYSTORE_PASSWORD."
+            cat keystore-error.txt
+            exit 1
+          fi
+          ALIASES="$(awk -F, '/PrivateKeyEntry/ {gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1}' keystore-list.txt)"
+          if [ -z "$ALIASES" ]; then
+            echo "::error::The keystore does not contain a private key entry."
+            exit 1
+          fi
+          echo "Keystore aliases:"
+          echo "$ALIASES"
+          if [ -n "${KEY_ALIAS_SECRET:-}" ]; then
+            ALIAS="$KEY_ALIAS_SECRET"
+          else
+            ALIAS_COUNT="$(echo "$ALIASES" | wc -l | tr -d ' ')"
+            if [ "$ALIAS_COUNT" -ne 1 ]; then
+              echo "::error::KEY_ALIAS secret is not set and the keystore has $ALIAS_COUNT private keys. Set KEY_ALIAS to one of: $(echo "$ALIASES" | tr '\n' ' ')"
+              exit 1
+            fi
+            ALIAS="$(echo "$ALIASES" | head -n 1)"
+            echo "KEY_ALIAS secret is not set; using the only alias: $ALIAS"
+          fi
+          if ! echo "$ALIASES" | grep -Fxq "$ALIAS"; then
+            ALIAS_COUNT="$(echo "$ALIASES" | wc -l | tr -d ' ')"
+            if [ "$ALIAS_COUNT" -eq 1 ]; then
+              FALLBACK_ALIAS="$(echo "$ALIASES" | head -n 1)"
+              echo "::warning::KEY_ALIAS '$ALIAS' was not found; using the only alias in the keystore: '$FALLBACK_ALIAS'"
+              ALIAS="$FALLBACK_ALIAS"
+            else
+              echo "::error::Alias '$ALIAS' not found. Available aliases: $(echo "$ALIASES" | tr '\n' ' ')"
+              exit 1
+            fi
+          fi
+          cat > KeyCheck.java <<'EOF'
+          import java.io.File;
+          import java.security.KeyStore;
+          public class KeyCheck {
+              public static void main(String[] args) throws Exception {
+                  KeyStore keyStore = KeyStore.getInstance(new File(args[0]), args[1].toCharArray());
+                  Object key = keyStore.getKey(args[2], args[3].toCharArray());
+                  if (key == null) {
+                      throw new IllegalStateException("Key not found: " + args[2]);
+                  }
+              }
+          }
+          EOF
+          KEY_PASSWORD_TO_USE="$KEY_PASSWORD_SECRET"
+          if [ -z "$KEY_PASSWORD_TO_USE" ]; then
+            echo "KEY_PASSWORD secret is not set; trying KEYSTORE_PASSWORD for the key."
+            KEY_PASSWORD_TO_USE="$KEYSTORE_PASSWORD"
+          fi
+          if ! java KeyCheck.java "$KEYSTORE" "$KEYSTORE_PASSWORD" "$ALIAS" "$KEY_PASSWORD_TO_USE" > key-check.log 2>&1; then
+            if [ "$KEY_PASSWORD_TO_USE" != "$KEYSTORE_PASSWORD" ] \
+              && java KeyCheck.java "$KEYSTORE" "$KEYSTORE_PASSWORD" "$ALIAS" "$KEYSTORE_PASSWORD" > key-check.log 2>&1; then
+              echo "::warning::KEY_PASSWORD does not unlock key '$ALIAS'; using KEYSTORE_PASSWORD instead."
+              KEY_PASSWORD_TO_USE="$KEYSTORE_PASSWORD"
+            else
+              echo "::error::Cannot read key '$ALIAS' with KEY_PASSWORD or KEYSTORE_PASSWORD."
+              cat key-check.log
+              exit 1
+            fi
+          fi
+          echo "KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD_TO_USE" >> "$GITHUB_ENV"
+          rm -f KeyCheck.java keystore-list.txt keystore-error.txt key-check.log
 
       - name: Build signed APKs and AAB
         run: |
