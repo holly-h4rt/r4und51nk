@@ -66,13 +66,21 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         uploadList = new ArrayList<>();
 
         Intent intent = getIntent();
+        if (intent == null) {
+            finish();
+            return;
+        }
         String action = intent.getAction();
         String type = intent.getType();
 
         if (Intent.ACTION_SEND.equals(action) && type != null) {
-            copyFile(intent);
+            if (!copyFile(intent)) {
+                return;
+            }
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action) && type != null) {
-            copyFiles(intent);
+            if (!copyFiles(intent)) {
+                return;
+            }
         } else {
             finish();
             return;
@@ -129,22 +137,26 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
         new UploadTask(this, remote, path).execute();
     }
 
-    private void copyFile(Intent intent) {
+    private boolean copyFile(Intent intent) {
         Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
         if (uri == null) {
             finish();
+            return false;
         }
         isDataReady = false;
         new CopyFile(this, uri).execute();
+        return true;
     }
 
-    private void copyFiles(Intent intent) {
+    private boolean copyFiles(Intent intent) {
         ArrayList<Uri> uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
-        if (uris == null) {
+        if (uris == null || uris.isEmpty()) {
             finish();
+            return false;
         }
         isDataReady = false;
         new CopyFile(this, uris).execute();
+        return true;
     }
 
 

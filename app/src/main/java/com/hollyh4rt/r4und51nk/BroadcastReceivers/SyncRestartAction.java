@@ -15,7 +15,13 @@ public class SyncRestartAction extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        SyncManager sm = new SyncManager(context);
-        sm.queue(intent.getLongExtra(EXTRA_TASK_ID, -1));
+        if (intent == null) {
+            return;
+        }
+        long taskId = intent.getLongExtra(EXTRA_TASK_ID, -1);
+        if (taskId < 0) {
+            return;
+        }
+        new SyncManager(context).queue(taskId);
     }
 }
