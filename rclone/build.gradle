@@ -1,11 +1,8 @@
-// This is the rclone build script. It can build rclone binaries for any target
-// architecture on any target architecture.
+// This is the rclone build script. It builds rclone binaries for the supported
+// Android target on supported host systems.
 //
-// Supported Android targets:
-//  - arm-v8a (64 bit arm)
-//  - arm-v7a (32 bit arm7)
-//  - x86 (32 bit)
-//  - x64 (64 bit)
+// Supported Android target:
+//  - arm64-v8a (64 bit arm)
 //
 // Supported host systems:
 //  - linux x64
@@ -111,10 +108,7 @@ def getCrossCompiler(abi) {
     }
 
     def abiToCompiler = [
-        'armeabi-v7a': "armv7a-linux-androideabi${NDK_TOOLCHAIN_VERSION}-clang",
         'arm64-v8a': "aarch64-linux-android${NDK_TOOLCHAIN_VERSION}-clang",
-        'x86': "i686-linux-android${NDK_TOOLCHAIN_VERSION}-clang",
-        'x86_64': "x86_64-linux-android${NDK_TOOLCHAIN_VERSION}-clang",
     ]
 
     return Paths.get(
@@ -134,10 +128,7 @@ def getOutputPath(abi) {
 
 def buildRclone(abi) {
     def abiToEnv = [
-        'armeabi-v7a': ['GOARCH': 'arm', 'GOARM': '7'],
         'arm64-v8a': ['GOARCH': 'arm64'],
-        'x86': ['GOARCH': '386'],
-        'x86_64': ['GOARCH': 'amd64'],
     ]
 
     return {
@@ -213,24 +204,12 @@ task patchRcloneDeps(type: Exec, dependsOn: checkoutRclone) {
     commandLine 'go', 'get', "golang.org/x/net@v${RCLONE_X_NET_VERSION}"
 }
 
-task buildArm(dependsOn: patchRcloneDeps) {
-    configure buildRclone('armeabi-v7a')
-}
-
 task buildArm64(dependsOn: patchRcloneDeps) {
     configure buildRclone('arm64-v8a')
 }
 
-task buildx86(dependsOn: patchRcloneDeps) {
-    configure buildRclone('x86')
-}
-
-task buildx64(dependsOn: patchRcloneDeps) {
-    configure buildRclone('x86_64')
-}
-
 task buildAll {
-    dependsOn buildArm, buildArm64, buildx86, buildx64
+    dependsOn buildArm64
 }
 
 task clean {
