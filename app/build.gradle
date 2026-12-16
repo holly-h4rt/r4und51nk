@@ -39,6 +39,11 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-DEBUG"
+            buildConfigField "java.lang.String", "VCP_AUTHORITY", "\"" + defaultConfig.applicationId + ".debug.vcp\"";
+            resValue("string", "app_name", "r4und51nk Debug")
+            resValue("string", "app_short_name", "r4und51nk Debug")
             minifyEnabled false
             shrinkResources false
             manifestPlaceholders = [
@@ -101,6 +106,7 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
     }
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17
@@ -118,16 +124,6 @@ android {
     // Required for language picker
     androidResources {
         generateLocaleConfig true
-    }
-
-    buildTypes {
-        getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-DEBUG"
-            buildConfigField "java.lang.String", "VCP_AUTHORITY", "\"" + defaultConfig.applicationId + ".debug.vcp\"";
-            resValue("string", "app_name", "r4und51nk Debug")
-            resValue("string", "app_short_name", "r4und51nk Debug")
-        }
     }
 
     lint {
@@ -157,14 +153,13 @@ repositories {
 }
 
 dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'androidx.vectordrawable:vectordrawable:1.2.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.browser:browser:1.8.0'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'com.leinardi.android:speed-dial:3.3.0'
     implementation 'org.markdownj:markdownj-core:0.4'
     implementation 'jp.wasabeef:recyclerview-animators:4.0.2'
@@ -193,12 +188,9 @@ dependencies {
     implementation 'com.github.x0b:rfc3339parser:2.0.0'
     // SAF/WebDAV
     implementation project(':safdav')
-    implementation 'org.nanohttpd:nanohttpd:2.3.1'
 
     // Java 8+ library support
-    // TODO: replace with coreLibraryDesugar once available
-    implementation 'net.sourceforge.streamsupport:android-retrostreams:1.7.4'
-    implementation 'net.sourceforge.streamsupport:android-retrofuture:1.7.4'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     // App intro
     implementation 'com.github.AppIntro:AppIntro:6.3.1'
     // TEST
