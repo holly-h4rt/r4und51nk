@@ -96,8 +96,7 @@ import com.hollyh4rt.r4und51nk.workmanager.EphemeralTaskManager;
 import com.hollyh4rt.r4und51nk.workmanager.SyncManager;
 import com.hollyh4rt.r4und51nk.ui.BreadcrumbView;
 import es.dmoral.toasty.Toasty;
-import java9.util.stream.Collectors;
-import java9.util.stream.StreamSupport;
+import java.util.stream.Collectors;
 import jp.wasabeef.recyclerview.animators.LandingAnimator;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -2058,7 +2057,7 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
 
                     if(BuildConfig.DEBUG) {
                         Map<String, List<String>> headerFields =  response.headers().toMultimap();
-                        String headers = StreamSupport.stream(headerFields.keySet())
+                        String headers = headerFields.keySet().stream()
                                 .map(k -> k + '=' + headerFields.get(k))
                                 .collect(Collectors.joining(",", "{", "}"));
                         FLog.v(TAG, "doInBackground: Response %s", headers);

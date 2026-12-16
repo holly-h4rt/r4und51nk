@@ -158,7 +158,6 @@ public class RcdService extends Service implements RcloneRcd.JobsUpdateHandler {
         setNotificationChannel();
     }
 
-    // Called when service is startService()-ed
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         FLog.d(TAG, "onStartCommand: service onStart()");

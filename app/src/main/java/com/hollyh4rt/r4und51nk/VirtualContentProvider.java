@@ -63,7 +63,7 @@ import com.hollyh4rt.r4und51nk.RcloneRcd.ListItem;
 import com.hollyh4rt.r4und51nk.Services.RcdService;
 import com.hollyh4rt.r4und51nk.util.FLog;
 import io.github.x0b.safdav.provider.SingleRootProvider;
-import java9.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletableFuture;
 
 // Beta quality notes
 //
@@ -352,7 +352,7 @@ public class VirtualContentProvider extends SingleRootProvider {
                 Context context = Objects.requireNonNull(getContext());
                 bundle.putString(DocumentsContract.EXTRA_ERROR, context.getString(R.string.virtual_content_provider_null_content));
                 bundle.putString(DocumentsContract.EXTRA_INFO, context.getString(R.string.virtual_content_provider_null_content));
-                cursor = new ExtrasMatrixCursor(projection, bundle);
+                cursor = newCursorWithExtras(projection, bundle);
             }
             return cursor;
         }
@@ -461,7 +461,7 @@ public class VirtualContentProvider extends SingleRootProvider {
                     }
                     bundle.putString(DocumentsContract.EXTRA_ERROR, extraInfo);
                     bundle.putString(DocumentsContract.EXTRA_INFO, context.getString(R.string.virtual_content_provider_exception_advice));
-                    return new ExtrasMatrixCursor(DEFAULT_DOCUMENT_PROJECTION, bundle);
+                    return newCursorWithExtras(DEFAULT_DOCUMENT_PROJECTION, bundle);
                 }
                 Arrays.sort(directFiles, decodeSorting(sortOrder));
                 int flags = getFlags(remoteItem);
@@ -1212,7 +1212,7 @@ public class VirtualContentProvider extends SingleRootProvider {
         if (!acquireRcd()) {
             Bundle extras = new Bundle(1);
             extras.putString(DocumentsContract.EXTRA_ERROR, context.getString(R.string.virtual_content_provider_service_error));
-            return new ExtrasMatrixCursor(projection, extras);
+            return newCursorWithExtras(projection, extras);
         }
         try (MatrixCursor cursor = new MatrixCursor(projection)) {
             final Uri notificationUri;
@@ -1233,7 +1233,7 @@ public class VirtualContentProvider extends SingleRootProvider {
                 Bundle extras = new Bundle(1);
                 extras.putString(DocumentsContract.EXTRA_INFO, context.getString(R.string.virtual_content_provider_no_remotes));
                 FLog.d(TAG, "getRemotesAsCursor: No remotes, returning empty cursor");
-                return new ExtrasMatrixCursor(projection, extras);
+                return newCursorWithExtras(projection, extras);
             }
             for (RemoteItem item : remotes.values()) {
                 // Exclude from results - no need to loop back
@@ -1252,7 +1252,7 @@ public class VirtualContentProvider extends SingleRootProvider {
             Bundle extras = new Bundle(1);
             extras.putString(DocumentsContract.EXTRA_ERROR,
                     context.getString(R.string.virtual_content_provider_exception_error, e.getError()));
-            return new ExtrasMatrixCursor(projection, extras);
+            return newCursorWithExtras(projection, extras);
         }
     }
 
@@ -1657,21 +1657,10 @@ public class VirtualContentProvider extends SingleRootProvider {
         }
     }
 
-    // TODO: Remove when target api >= 23, MatrixCursor.setExtras(...)
-    private static final class ExtrasMatrixCursor extends MatrixCursor {
-
-        private final Bundle extras;
-
-        public ExtrasMatrixCursor(String[] columnNames, Bundle extras) {
-            super(columnNames);
-            this.extras = extras;
-        }
-
-        @Override
-        public Bundle getExtras() {
-            return extras;
-        }
-
+    private static MatrixCursor newCursorWithExtras(String[] projection, Bundle extras) {
+        MatrixCursor cursor = new MatrixCursor(projection);
+        cursor.setExtras(extras);
+        return cursor;
     }
 
 }
