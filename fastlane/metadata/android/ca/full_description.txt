@@ -14,3 +14,6 @@ Pots crear tasques per programar automàticament la sicronització dels teus fit
 
 <b>Accés a tot</b>
 Suporta l'Storage Access Framework (SAF) i això li permet d'accedir a la targeta SD, als dispositius USB, als sistemes habituals d'emmagatzematge i, per suposat, a tots els proveïdors de serveis al núvol compatibles amb rclone.
+
+<b>ARM64</b>
+Requereix un dispositiu Android arm64-v8a (ARM de 64 bits).
