@@ -38,6 +38,7 @@ import com.hollyh4rt.r4und51nk.Rclone;
 import com.hollyh4rt.r4und51nk.RuntimeConfiguration;
 import com.hollyh4rt.r4und51nk.util.ActivityHelper;
 import com.hollyh4rt.r4und51nk.util.FLog;
+import com.hollyh4rt.r4und51nk.util.SafeFileName;
 import com.hollyh4rt.r4und51nk.workmanager.EphemeralTaskManager;
 import es.dmoral.toasty.Toasty;
 
@@ -243,9 +244,15 @@ public class SharingActivity extends AppCompatActivity implements ShareRemotesFr
                     success = false;
                     continue;
                 }
+                String safeName = SafeFileName.from(fileName);
+                if (safeName == null) {
+                    FLog.w(TAG, "Can't copy file with invalid name %s", fileName);
+                    success = false;
+                    continue;
+                }
                 // todo: encrypt external cache
                 File cacheDir = getExternalCacheDir();
-                File outFile = new File(cacheDir, fileName);
+                File outFile = new File(cacheDir, safeName);
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      FileOutputStream out = new FileOutputStream(outFile)) {
                     if (null == in) {

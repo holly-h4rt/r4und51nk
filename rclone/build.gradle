@@ -26,6 +26,7 @@ ext {
     NDK_VERSION = project.properties['com.hollyh4rt.r4und51nk.ndkVersion']
     NDK_TOOLCHAIN_VERSION = project.properties['com.hollyh4rt.r4und51nk.ndkToolchainVersion']
     RCLONE_VERSION = project.properties['com.hollyh4rt.r4und51nk.rCloneVersion']
+    RCLONE_X_NET_VERSION = project.properties['com.hollyh4rt.r4und51nk.rCloneXNetVersion']
     GO_REQ_VERSION = project.properties['com.hollyh4rt.r4und51nk.goVersion']
     RCLONE_MODULE = 'github.com/rclone/rclone'
     RCLONE_CUSTOM_VERSION_SUFFIX = '-extract'
@@ -204,19 +205,27 @@ task checkoutRclone(type: Exec, dependsOn: createRcloneModule) {
     commandLine 'go', 'get', '-v', '-d', "${RCLONE_MODULE}@v${RCLONE_VERSION}"
 }
 
-task buildArm(dependsOn: checkoutRclone) {
+// rclone 1.76.1 still selects x/net v0.62.0, which is affected by
+// GO-2026-7051/GO-2026-7052. Keep this pin until rclone ships the update.
+task patchRcloneDeps(type: Exec, dependsOn: checkoutRclone) {
+    workingDir CACHE_PATH
+    environment 'GOPATH', GOPATH
+    commandLine 'go', 'get', "golang.org/x/net@v${RCLONE_X_NET_VERSION}"
+}
+
+task buildArm(dependsOn: patchRcloneDeps) {
     configure buildRclone('armeabi-v7a')
 }
 
-task buildArm64(dependsOn: checkoutRclone) {
+task buildArm64(dependsOn: patchRcloneDeps) {
     configure buildRclone('arm64-v8a')
 }
 
-task buildx86(dependsOn: checkoutRclone) {
+task buildx86(dependsOn: patchRcloneDeps) {
     configure buildRclone('x86')
 }
 
-task buildx64(dependsOn: checkoutRclone) {
+task buildx64(dependsOn: patchRcloneDeps) {
     configure buildRclone('x86_64')
 }
 
