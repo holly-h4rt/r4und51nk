@@ -132,8 +132,7 @@ public class RcloneRcd {
             if (pref.getBoolean(context.getString(R.string.pref_key_logs), false)) {
                 parameters.addAll(Arrays.asList(
                         "--log-file", logFile,
-                        "--dump", "headers",
-                        "-vvv"));
+                        "-vv"));
             }
             parameters.add("rcd");
             rcd = Runtime.getRuntime().exec(parameters.toArray(new String[0]), getEnv());

@@ -91,6 +91,7 @@ import com.hollyh4rt.r4und51nk.Services.ThumbnailsLoadingService;
 import com.hollyh4rt.r4und51nk.util.ActivityHelper;
 import com.hollyh4rt.r4und51nk.util.FLog;
 import com.hollyh4rt.r4und51nk.util.LargeParcel;
+import com.hollyh4rt.r4und51nk.util.SafeFileName;
 import com.hollyh4rt.r4und51nk.workmanager.EphemeralTaskManager;
 import com.hollyh4rt.r4und51nk.workmanager.SyncManager;
 import com.hollyh4rt.r4und51nk.ui.BreadcrumbView;
@@ -1908,7 +1909,12 @@ public class FileExplorerFragment extends Fragment implements   FileExplorerRecy
             }
             String saveLocation = extCacheDirs[0].getAbsolutePath();
 
-            fileLocation = saveLocation + "/" + fileItem.getName();
+            String safeName = SafeFileName.from(fileItem.getName());
+            if (safeName == null) {
+                FLog.e(TAG, "DownloadAndOpen/doInBackground: invalid file name");
+                return false;
+            }
+            fileLocation = saveLocation + "/" + safeName;
 
             process = rclone.downloadFile(remote, fileItem, saveLocation);
 

@@ -52,6 +52,7 @@ import com.hollyh4rt.r4und51nk.Items.RemoteItem;
 import com.hollyh4rt.r4und51nk.Items.SyncDirectionObject;
 import com.hollyh4rt.r4und51nk.rclone.Provider;
 import com.hollyh4rt.r4und51nk.util.FLog;
+import com.hollyh4rt.r4und51nk.util.SafeFileName;
 import com.hollyh4rt.r4und51nk.util.SyncLog;
 import es.dmoral.toasty.Toasty;
 import io.github.x0b.safdav.SafAccessProvider;
@@ -753,7 +754,12 @@ public class Rclone {
         remoteFilePath += downloadItem.getPath();
 
         if (downloadItem.isDir()) {
-            localFilePath = downloadPath + "/" + downloadItem.getName();
+            String safeName = SafeFileName.from(downloadItem.getName());
+            if (safeName == null) {
+                FLog.e(TAG, "downloadFile: invalid directory name");
+                return null;
+            }
+            localFilePath = downloadPath + "/" + safeName;
         } else {
             localFilePath = downloadPath;
         }
