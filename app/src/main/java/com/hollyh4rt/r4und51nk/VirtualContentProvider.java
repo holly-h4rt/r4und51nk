@@ -63,7 +63,6 @@ import com.hollyh4rt.r4und51nk.RcloneRcd.ListItem;
 import com.hollyh4rt.r4und51nk.Services.RcdService;
 import com.hollyh4rt.r4und51nk.util.FLog;
 import io.github.x0b.safdav.provider.SingleRootProvider;
-import java.util.concurrent.CompletableFuture;
 
 // Beta quality notes
 //
@@ -124,7 +123,7 @@ public class VirtualContentProvider extends SingleRootProvider {
             rcdService = binder.getService();
             rcd = rcdService.getLocalRcd();
             rcdAvailable = true;
-            CompletableFuture.runAsync(() -> reloadRemotesIfRequired(), asyncExc);
+            asyncExc.execute(() -> reloadRemotesIfRequired());
         }
 
         @Override
@@ -204,7 +203,7 @@ public class VirtualContentProvider extends SingleRootProvider {
         this.remoteState = new FsState();
         this.fsCache = new FsCache(400000);
         initAsyncPool();
-        CompletableFuture.runAsync(this::reloadRemotesIfRequired, asyncExc);
+        asyncExc.execute(this::reloadRemotesIfRequired);
     }
 
     @Override
@@ -268,7 +267,8 @@ public class VirtualContentProvider extends SingleRootProvider {
         } else if (null != remotes) {
             FLog.v(TAG, "queryRoots: VCP ready");
             Set<String> oldRemotes = new HashSet<>(remotes.keySet());
-            CompletableFuture.runAsync(this::acquireRcd, asyncExc).thenRunAsync(() -> {
+            asyncExc.execute(() -> {
+                acquireRcd();
                 // Only notify if the data has actually changed, otherwise the
                 // client(s) can get into loops.
                 if (!oldRemotes.equals(remotes.keySet())) {
@@ -277,15 +277,16 @@ public class VirtualContentProvider extends SingleRootProvider {
                 } else {
                     FLog.v(TAG, "queryRoots: no remote data change");
                 }
-            }, asyncExc);
+            });
             int size = remotes.size();
             String summary = context.getResources().getQuantityString(R.plurals.virtual_content_provider_summary, size, size);
             return buildRoot(R.mipmap.ic_launcher, R.string.app_name, summary, flags);
         } else {
             FLog.v(TAG, "queryRoots: VCP loading");
-            CompletableFuture.runAsync(this::acquireRcd, asyncExc).thenRunAsync(() -> {
+            asyncExc.execute(() -> {
+                acquireRcd();
                 context.getContentResolver().notifyChange(getRootUri(), null);
-            }, asyncExc);
+            });
             String loading = context.getString(R.string.loading);
             return buildRoot(R.mipmap.ic_launcher, R.string.app_name, loading, flags);
         }
@@ -443,10 +444,10 @@ public class VirtualContentProvider extends SingleRootProvider {
                         Uri targetUri = buildUriFromId(getRootedDocumentId(getShortId(originalParentDocId)));
                         result.setNotificationUri(contentResolver, targetUri);
                         bundle.putBoolean(DocumentsContract.EXTRA_LOADING, true);
-                        CompletableFuture.runAsync(() -> {
+                        asyncExc.execute(() -> {
                             FLog.d(TAG, "queryChildDocuments: notifying %s", targetUri);
                             contentResolver.notifyChange(targetUri, null);
-                        }, asyncExc);
+                        });
                     }
 
                 } catch (RcloneRcd.RcdOpException e) {
@@ -1223,7 +1224,8 @@ public class VirtualContentProvider extends SingleRootProvider {
             }
             cursor.setNotificationUri(getContext().getContentResolver(), notificationUri);
 
-            CompletableFuture.runAsync(this::reloadRemotesIfRequired, asyncExc).thenRun(() -> {
+            asyncExc.execute(() -> {
+                reloadRemotesIfRequired();
                 getContext().getContentResolver().notifyChange(notificationUri, null);
             });
 

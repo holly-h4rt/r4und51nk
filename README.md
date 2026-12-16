@@ -34,7 +34,7 @@ Visit [https://roundsync.com](https://roundsync.com) for more information!
 - **Integration** (Access local storage devices and share files with the application to store them on a remote)
 - **Many cloud storage providers** (all via rclone config import, some without ui-setup)
 - **Material 3 Design** (Dark theme)
-- **All architectures** (runs on ARM, ARM64, x86 and x64 devices, Android 7+)
+- **ARM64 only** (runs on arm64-v8a devices, Android 7+)
 - **Storage Access Framework (SAF)** ([see docs](https://roundsync.com/usage/saf.html)) for SD card and USB device access.
 - **Intentservice** to start tasks via third party apps!
 - **Task Management** to allow regular runs of your important tasks!
@@ -42,7 +42,7 @@ Visit [https://roundsync.com](https://roundsync.com) for more information!
 
 ## Installation
 
-Grab the [latest version](https://github.com/holly-h4rt/r4und51nk/releases/latest) of the signed APK and install it on your phone.
+Grab the [latest version](https://github.com/holly-h4rt/r4und51nk/releases/latest) of the signed APK and install it on your phone. Release APKs support arm64-v8a devices only.
 
 ## Usage
 [See the documentation](https://roundsync.com/).
