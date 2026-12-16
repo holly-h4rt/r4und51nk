@@ -198,8 +198,8 @@ class TaskActivity : AppCompatActivity(), FolderSelectorCallback{
             val tasks = dbHandler.allTasks
             val list = ArrayList<TaskNameIdPair>()
             list.add(TaskNameIdPair(-1, "None"))
-            tasks.forEach{
-                list.add(TaskNameIdPair(it.id, it.title))
+            for (task in tasks) {
+                list.add(TaskNameIdPair(task.id, task.title))
             }
             return list
         }
