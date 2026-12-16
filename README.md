@@ -11,13 +11,13 @@ Visit [https://roundsync.com](https://roundsync.com) for more information!
 <table>
   <tr style="border:none">
     <td style="border:none">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="360vh" />
+      <img src="docs/screenshots/1.jpg" width="360vh" />
     </td>
     <td style="border:none">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="360vh" />
+      <img src="docs/screenshots/2.jpg" width="360vh" />
     </td>
     <td style="border:none">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="360vh" />
+      <img src="docs/screenshots/3.jpg" width="360vh" />
     </td>
   </tr>
 </table>
