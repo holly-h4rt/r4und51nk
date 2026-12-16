@@ -211,12 +211,12 @@ jobs:
           echo "KEY_PASSWORD=$KEY_PASSWORD_TO_USE" >> "$GITHUB_ENV"
           rm -f KeyCheck.java keystore-list.txt key-check.log
 
-      - name: Build signed APKs and AAB
+      - name: Build signed APKs
         run: |
           case "$FLAVOR" in
-            oss)  TASKS="assembleOssRelease bundleOssRelease" ;;
-            rs)   TASKS="assembleRsRelease bundleRsRelease" ;;
-            both) TASKS="assembleOssRelease bundleOssRelease assembleRsRelease bundleRsRelease" ;;
+            oss)  TASKS="assembleOssRelease" ;;
+            rs)   TASKS="assembleRsRelease" ;;
+            both) TASKS="assembleOssRelease assembleRsRelease" ;;
             *)
               echo "::error::Unsupported flavor: $FLAVOR"
               exit 1
@@ -228,7 +228,6 @@ jobs:
         run: |
           mkdir -p release-artifacts
           find app/build/outputs/apk -path '*/release/*.apk' -exec cp -v {} release-artifacts/ \;
-          find app/build/outputs/bundle -path '*Release/*.aab' -exec cp -v {} release-artifacts/ \;
           test -n "$(ls -A release-artifacts)"
           ls -lh release-artifacts
 

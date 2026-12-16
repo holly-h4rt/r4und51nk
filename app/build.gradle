@@ -7,7 +7,7 @@ android {
         release {
             storeFile file(System.getenv('KEYSTORE_PATH') ?: '.config/android/roundsync.keystore')
             storePassword System.getenv('KEYSTORE_PASSWORD') ?: project.findProperty('KEYSTORE_PASSWORD')
-            keyAlias System.getenv('KEY_ALIAS') ?: 'fdroid'
+            keyAlias System.getenv('KEY_ALIAS') ?: project.findProperty('KEY_ALIAS')
             keyPassword System.getenv('KEY_PASSWORD') ?: project.findProperty('KEY_PASSWORD')
         }
     }
@@ -71,7 +71,7 @@ android {
 
     flavorDimensions += 'edition'
     productFlavors {
-        // Default GitHub and Google Play build
+        // Default GitHub build
         rs {
             dimension 'edition'
         }
