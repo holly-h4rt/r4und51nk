@@ -32,6 +32,7 @@ import androidx.core.view.size
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.R as MaterialR
 import com.hollyh4rt.r4und51nk.R
 import com.hollyh4rt.r4und51nk.Rclone
 import com.hollyh4rt.r4und51nk.Rclone.RCLONE_CONFIG_NAME_KEY
@@ -323,7 +324,7 @@ class DynamicRemoteConfigFragment(private val mProviderTitle: String, private va
     private fun createSpinnerFromExample(option: ProviderOption, hint: String, layout: LinearLayout): View {
 
         val padding = resources.getDimensionPixelOffset(R.dimen.cardPadding)
-        val textinput = TextInputLayout(ContextThemeWrapper(activity, R.style.Widget_MaterialComponents_TextInputLayout_OutlinedBox_ExposedDropdownMenu))
+        val textinput = TextInputLayout(ContextThemeWrapper(activity, MaterialR.style.Widget_MaterialComponents_TextInputLayout_OutlinedBox_ExposedDropdownMenu))
         textinput.hint = hint
         textinput.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
         textinput.setPadding(0, padding, 0, 0)
@@ -389,7 +390,7 @@ class DynamicRemoteConfigFragment(private val mProviderTitle: String, private va
 
 
         // Suffix Container
-        val suffixContainer = TextInputLayout(ContextThemeWrapper(activity, R.style.Widget_MaterialComponents_TextInputLayout_OutlinedBox_ExposedDropdownMenu))
+        val suffixContainer = TextInputLayout(ContextThemeWrapper(activity, MaterialR.style.Widget_MaterialComponents_TextInputLayout_OutlinedBox_ExposedDropdownMenu))
         suffixContainer.boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
         suffixContainer.setPadding(padding, padding, 0, 0)
         suffixContainer.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1.3f)
@@ -441,7 +442,7 @@ class DynamicRemoteConfigFragment(private val mProviderTitle: String, private va
         val editText = TextInputEditText(textinput.context)
         editText.setPadding(padding)
         //@ManualTheming
-        editText.setTextColor(convertAttributeToColor(R.attr.colorOnSecondaryContainer))
+        editText.setTextColor(convertAttributeToColor(MaterialR.attr.colorOnSecondaryContainer))
         editText.layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
 
         textinput.addView(editText)
@@ -484,7 +485,7 @@ class DynamicRemoteConfigFragment(private val mProviderTitle: String, private va
         card.layoutParams = cardLayout
 
         //@ManualTheming
-        card.setCardBackgroundColor(convertAttributeToColor(R.attr.colorSecondaryContainer))
+        card.setCardBackgroundColor(convertAttributeToColor(MaterialR.attr.colorSecondaryContainer))
         card.radius = resources.getDimension(R.dimen.cardCornerRadius)
         card.setContentPadding(
             resources.getDimension(R.dimen.cardPadding).toInt(),

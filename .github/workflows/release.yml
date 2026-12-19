@@ -10,15 +10,6 @@ on:
         description: 'Existing tag name to build and publish (for example v0.1.5; not a branch)'
         required: true
         type: string
-      flavor:
-        description: 'Build flavor'
-        required: true
-        default: 'oss'
-        type: choice
-        options:
-          - oss
-          - rs
-          - both
 
 permissions:
   contents: write
@@ -31,8 +22,6 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      FLAVOR: ${{ inputs.flavor || 'oss' }}
     steps:
       - name: Check out tag
         uses: actions/checkout@v4
@@ -211,18 +200,8 @@ jobs:
           echo "KEY_PASSWORD=$KEY_PASSWORD_TO_USE" >> "$GITHUB_ENV"
           rm -f KeyCheck.java keystore-list.txt key-check.log
 
-      - name: Build signed APKs
-        run: |
-          case "$FLAVOR" in
-            oss)  TASKS="assembleOssRelease" ;;
-            rs)   TASKS="assembleRsRelease" ;;
-            both) TASKS="assembleOssRelease assembleRsRelease" ;;
-            *)
-              echo "::error::Unsupported flavor: $FLAVOR"
-              exit 1
-              ;;
-          esac
-          ./gradlew clean $TASKS
+      - name: Build signed APK
+        run: ./gradlew clean assembleRelease
 
       - name: Collect release files
         run: |
