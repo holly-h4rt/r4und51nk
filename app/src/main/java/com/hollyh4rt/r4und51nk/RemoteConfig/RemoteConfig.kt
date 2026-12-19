@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
+import androidx.appcompat.R as AppCompatR
 import com.hollyh4rt.r4und51nk.R
 import com.hollyh4rt.r4und51nk.Rclone
 import com.hollyh4rt.r4und51nk.RemoteConfig.ProviderListFragment.Companion.newProviderListConfig
@@ -194,7 +195,7 @@ class RemoteConfig : AppCompatActivity(), ProviderSelectedListener {
     private fun applyTheme() {
         ActivityHelper.applyTheme(this)
         val typedValue = TypedValue()
-        theme.resolveAttribute(R.attr.colorPrimaryDark, typedValue, true)
+        theme.resolveAttribute(AppCompatR.attr.colorPrimaryDark, typedValue, true)
         window.statusBarColor = typedValue.data
     }
 

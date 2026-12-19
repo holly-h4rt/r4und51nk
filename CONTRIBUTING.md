@@ -55,19 +55,23 @@ When filing a new bug report, answer all the questions in the template. This inc
 ## Developing
 You should first make sure you have:
 
-- Go 1.20+ installed and in your PATH
-- Java installed and in your PATH
-- Android SDK command-line tools installed OR the NDK version specified in `gradle.properties`
-  installed
+- JDK 17 installed and in your PATH
+- Go 1.27.5 installed and in your PATH
+- Android SDK Platform 35 installed
+- Android NDK 25.2.9519653 installed, or Android SDK command-line tools available so Gradle can install it
+- `JAVA_HOME` and `ANDROID_HOME` pointing at the JDK and Android SDK
 
-You can then build the app normally from Android Studio or from CLI by running:
+The app builds for `arm64-v8a` only. You can build it from Android Studio or from the CLI:
 
 ```sh
-# Debug build
-./gradlew assembleOssDebug
+# Unit tests
+./gradlew testDebugUnitTest
 
-# or release build
-./gradlew assembleOssRelease
+# Debug build
+./gradlew assembleDebug
+
+# Release build (requires KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD)
+./gradlew assembleRelease
 ```
 
 
